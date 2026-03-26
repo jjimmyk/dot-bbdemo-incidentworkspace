@@ -65,8 +65,8 @@ export default function App() {
   const chatDragStart = useRef<{ x: number; y: number } | null>(null);
   const [chatFloatingBottom, setChatFloatingBottom] = useState(false);
   const [awaitingInfraOverlay, setAwaitingInfraOverlay] = useState(false);
-  const [mapCenter, setMapCenter] = useState<string>('-80.16200440365937,25.87478023462914');
-  const [mapScale, setMapScale] = useState<string>('577790.554289');
+  const [mapCenter, setMapCenter] = useState<string>('-76.52861844062073,39.217853612216686');
+  const [mapScale, setMapScale] = useState<string>('18055.954822');
   const [mapMarkers, setMapMarkers] = useState<Array<{ id: string; lat: number; lon: number; color: string }>>([]);
 
   // Removed simulated sample resources and related chat helper
@@ -400,10 +400,11 @@ export default function App() {
         <div className="w-full h-[300px] border border-border rounded-lg overflow-hidden">
           <arcgis-embedded-map
             style={{ height: '100%', width: '100%', display: 'block' }}
-            item-id="c1a7e5587f4941f49d340d49dc7a0000"
+            item-id="4edfde1264814a8680065aed6500f2c7"
             theme="light"
-            center="-80.16200440365937,25.87478023462914"
-            scale="577790.554289"
+            time-zone-label-enabled
+            center="-76.52861844062073,39.217853612216686"
+            scale="18055.954822"
             portal-url="https://disastertech.maps.arcgis.com"
           />
         </div>
@@ -578,10 +579,11 @@ export default function App() {
                         <div className="w-full border border-border rounded-lg overflow-hidden bg-card relative" style={{ height: '600px', width: '700px' }}>
                           <arcgis-embedded-map
                             style={{ height: '600px', width: '100%', display: 'block' }}
-                            item-id="c1a7e5587f4941f49d340d49dc7a0000"
+                            item-id="4edfde1264814a8680065aed6500f2c7"
                             theme="light"
-                            center="-74.03131343667845,40.761717806888804"
-                            scale="72223.819286"
+                            time-zone-label-enabled
+                            center="-76.52861844062073,39.217853612216686"
+                            scale="18055.954822"
                             portal-url="https://disastertech.maps.arcgis.com"
                           />
                         </div>
@@ -699,8 +701,9 @@ export default function App() {
           <div className="absolute inset-0">
             <arcgis-embedded-map
               style={{ height: '100%', width: '100%', display: 'block' }}
-              item-id="c1a7e5587f4941f49d340d49dc7a0000"
+              item-id="4edfde1264814a8680065aed6500f2c7"
               theme="light"
+              time-zone-label-enabled
               center={mapCenter}
               scale={mapScale}
               portal-url="https://disastertech.maps.arcgis.com"
@@ -776,7 +779,7 @@ export default function App() {
                 boxShadow: '0 0 20px rgba(147, 51, 234, 0.2), 0 0 40px rgba(147, 51, 234, 0.1)'
               }}
             >
-              <span>Incident: San Francisco FIFA World Cup</span>
+              <span>Incident: Baltimore Bridge Collision</span>
             </div>
             <div 
               className="px-4 py-2 rounded-lg border border-purple-500/50 text-white font-medium flex items-center gap-2"
@@ -785,7 +788,7 @@ export default function App() {
                 boxShadow: '0 0 20px rgba(147, 51, 234, 0.2), 0 0 40px rgba(147, 51, 234, 0.1)'
               }}
             >
-              <span>My Role: IC</span>
+              <span>My Role: SITL</span>
             </div>
             <div 
               className="px-4 py-2 rounded-lg border border-purple-500/50 text-white font-medium flex items-center gap-2"
@@ -804,7 +807,7 @@ export default function App() {
                 boxShadow: '0 0 20px rgba(147, 51, 234, 0.2), 0 0 40px rgba(147, 51, 234, 0.1)'
               }}
             >
-              <span>Sector San Francisco</span>
+              <span>AOR Maryland</span>
               <button
                 onClick={() => {
                   setMapCenter('-122.4194,37.7749');

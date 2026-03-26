@@ -176,29 +176,29 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
     data.alerts || [
       {
         id: 'al-dhs-hq-threat',
-        title: 'DHS HQ Directive: Increase Threat Posture – Sector Seattle',
-        source: 'DHS Headquarters',
+        title: 'Increase Maritime Safety Posture – Baltimore COTP Zone',
+        source: 'U.S. DOT HQ',
         severity: 'Critical',
         issuedAt: new Date(Date.now() - 1 * 60 * 1000).toISOString(),
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
         status: 'Active',
-        description: 'DHS Headquarters directs all operational units in Sector Seattle to immediately increase threat posture to ELEVATED in response to a likely UAS threat. Intelligence indicates a high probability of hostile unmanned aircraft system activity targeting critical infrastructure and World Cup venue areas within the Sector Seattle AOR.',
+        description: 'DOT Headquarters directs all operational units supporting Unified Command to increase maritime safety posture in the Baltimore COTP zone. Following the ongoing Francis Scott Key Bridge collision response, all vessel movements transiting near salvage and channel-recovery operations require enhanced escort, speed control, and reporting compliance.',
         timeSent: new Date(Date.now() - 1 * 60 * 1000).toISOString(),
-        sentBy: 'ops.center@hq.dhs.gov',
-        location: 'Sector Seattle AOR'
+        sentBy: 'ops.center@dot.gov',
+        location: 'Baltimore COTP Zone, MD'
       },
       {
         id: 'al-uas-seattle',
-        title: 'Intelligence Alert: Suspected UAS Cargo – Port of Seattle',
+        title: 'Secondary Channel Obstruction Risk – Port of Baltimore',
         source: 'Grist Mill',
         severity: 'Critical',
         issuedAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
         expiresAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
         status: 'Active',
-        description: 'Credible intelligence indicates that shipping traffic into the Port of Seattle contains a Chinese vessel barge suspected of carrying unmanned aircraft systems (UAS). Source assessment is rated high confidence. Recommend immediate coordination with port authority and CBP for inspection and interdiction posture.',
+        description: 'Credible reporting indicates increased debris drift and submerged hazard movement near temporary channel approaches serving Baltimore recovery operations. Source assessment is medium-high confidence. Recommend immediate coordination with USCG, USACE, and Maryland Port Administration before authorizing additional deep-draft transits.',
         timeSent: new Date(Date.now() - 1 * 60 * 1000).toISOString(),
-        sentBy: 'grist.mill@intel.dhs.gov',
-        location: 'Port of Seattle, WA'
+        sentBy: 'marad.watch@dot.gov',
+        location: 'Port of Baltimore, MD'
       },
       {
         id: 'al1',
@@ -1062,7 +1062,7 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
         </div>
         )}
 
-        {/* DHS HQ Directive: Increase Threat Posture – Sector Seattle */}
+        {/* Increase Maritime Safety Posture – Baltimore COTP Zone */}
         <div
           className="border border-border rounded-lg overflow-hidden"
           style={{ background: 'linear-gradient(90deg, rgba(104, 118, 238, 0.08) 0%, rgba(0, 0, 0, 0) 100%), linear-gradient(90deg, rgb(20, 23, 26) 0%, rgb(20, 23, 26) 100%)' }}
@@ -1087,7 +1087,7 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
                 )}
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="caption text-white">DHS HQ Directive: Increase Threat Posture – Sector Seattle</span>
+                    <span className="caption text-white">Increase Maritime Safety Posture – Baltimore COTP Zone</span>
                     <span 
                       className="caption px-2 py-0.5 rounded text-xs"
                       style={{ 
@@ -1101,7 +1101,7 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
                   </div>
                   <div className="space-y-2 mt-1">
                     <div className="flex items-center gap-3">
-                      <span className="caption text-white">Source: DHS Headquarters</span>
+                      <span className="caption text-white">Source: U.S. DOT HQ</span>
                       <span className="caption text-white">{formatMilitaryTimeUTC(new Date(Date.now() - 1 * 60 * 1000).toISOString())}</span>
                     </div>
                   </div>
@@ -1109,14 +1109,14 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
               </div>
               <div className="flex items-center gap-1">
                 <button
-                  onClick={(e) => {
+                      onClick={(e) => {
                     e.stopPropagation();
                     if (onZoomToLocation) {
-                      onZoomToLocation('-122.3321,47.6062', '144447.638572');
+                      onZoomToLocation('-76.6122,39.2904', '90282.274116');
                     }
                     const mapEl = document.querySelector('arcgis-embedded-map') as any;
                     if (mapEl?.view) {
-                      mapEl.view.goTo({ center: [-122.3321, 47.6062], zoom: 12 }, { duration: 1500 });
+                      mapEl.view.goTo({ center: [-76.6122, 39.2904], zoom: 12 }, { duration: 1500 });
                     }
                   }}
                   className="p-1 hover:bg-muted/30 rounded transition-colors"
@@ -1131,20 +1131,20 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
             <div className="p-4 space-y-4 bg-card/50">
               <div>
                 <label className="text-white mb-1 block">Directive Summary</label>
-                <p className="caption text-white">DHS Headquarters directs all operational units in Sector Seattle to immediately increase threat posture to ELEVATED in response to a likely UAS threat. Intelligence indicates a high probability of hostile unmanned aircraft system activity targeting critical infrastructure and World Cup venue areas within the Sector Seattle AOR. All units are to activate enhanced surveillance protocols, establish counter-UAS watch stations, and coordinate with local law enforcement and FAA for airspace monitoring.</p>
+                <p className="caption text-white">DOT Headquarters directs all supporting units to increase maritime safety posture to ELEVATED across the Baltimore COTP zone during ongoing bridge-collision salvage and channel recovery. Unified Command priorities are life safety, waterway risk reduction, and maintenance of controlled vessel access. All units are to enforce movement controls, confirm work-zone boundaries, and synchronize traffic management updates every operational period.</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-white mb-1 block">Affected Area</label>
-                  <p className="caption text-white">Sector Seattle AOR</p>
+                  <p className="caption text-white">Baltimore COTP Zone and Patapsco River approach</p>
                 </div>
                 <div>
                   <label className="text-white mb-1 block">Issuing Authority</label>
-                  <p className="caption text-white">DHS Headquarters</p>
+                  <p className="caption text-white">U.S. DOT HQ</p>
                 </div>
                 <div>
                   <label className="text-white mb-1 block">Threat Category</label>
-                  <p className="caption text-white">UAS / Counter-UAS</p>
+                  <p className="caption text-white">Maritime Safety / Waterway Recovery</p>
                 </div>
                 <div>
                   <label className="text-white mb-1 block">Posture Level</label>
@@ -1152,13 +1152,19 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
                 </div>
               </div>
               <div>
-                <label className="text-white mb-1 block">Required Actions</label>
+                <label className="text-white mb-1 block">Response Checklist</label>
                 <div className="space-y-3 mt-2">
                   <div className="rounded-md p-3" style={{ backgroundColor: 'rgba(139, 92, 246, 0.08)' }}>
-                    <p className="caption text-white">Activate enhanced counter-UAS surveillance and detection protocols across all Sector Seattle watch stations and World Cup venue perimeters.</p>
+                    <div className="flex items-start gap-2">
+                      <Checkbox className="mt-0.5 border-white/40" />
+                      <p className="caption text-white">Activate enhanced vessel traffic management controls in the Baltimore recovery corridor, including expanded safety broadcasts and escort requirements near salvage assets.</p>
+                    </div>
                   </div>
                   <div className="rounded-md p-3" style={{ backgroundColor: 'rgba(139, 92, 246, 0.08)' }}>
-                    <p className="caption text-white">Coordinate with FAA and local law enforcement to enforce expanded temporary flight restrictions and airspace monitoring in the Sector Seattle AOR.</p>
+                    <div className="flex items-start gap-2">
+                      <Checkbox className="mt-0.5 border-white/40" />
+                      <p className="caption text-white">Coordinate with USCG, USACE, and Maryland Port Administration to validate channel condition reports before approving additional commercial movements.</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1166,7 +1172,7 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
           )}
         </div>
 
-        {/* Intelligence Alert: Suspected UAS Cargo – Port of Seattle */}
+        {/* Secondary Channel Obstruction Risk – Port of Baltimore */}
         <div
           className="border border-border rounded-lg overflow-hidden"
           style={{ background: 'linear-gradient(90deg, rgba(104, 118, 238, 0.08) 0%, rgba(0, 0, 0, 0) 100%), linear-gradient(90deg, rgb(20, 23, 26) 0%, rgb(20, 23, 26) 100%)' }}
@@ -1191,7 +1197,7 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
                 )}
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="caption text-white">Intelligence Alert: Suspected UAS Cargo – Port of Seattle</span>
+                    <span className="caption text-white">Secondary Channel Obstruction Risk – Port of Baltimore</span>
                     <span 
                       className="caption px-2 py-0.5 rounded text-xs"
                       style={{ 
@@ -1213,14 +1219,14 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
               </div>
               <div className="flex items-center gap-1">
                 <button
-                  onClick={(e) => {
+                      onClick={(e) => {
                     e.stopPropagation();
                     if (onZoomToLocation) {
-                      onZoomToLocation('-122.3321,47.6062', '144447.638572');
+                      onZoomToLocation('-76.6122,39.2904', '90282.274116');
                     }
                     const mapEl = document.querySelector('arcgis-embedded-map') as any;
                     if (mapEl?.view) {
-                      mapEl.view.goTo({ center: [-122.3321, 47.6062], zoom: 12 }, { duration: 1500 });
+                      mapEl.view.goTo({ center: [-76.6122, 39.2904], zoom: 12 }, { duration: 1500 });
                     }
                   }}
                   className="p-1 hover:bg-muted/30 rounded transition-colors"
@@ -1235,12 +1241,12 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
             <div className="p-4 space-y-4 bg-card/50">
               <div>
                 <label className="text-white mb-1 block">Intelligence Summary</label>
-                <p className="caption text-white">Credible intelligence indicates that shipping traffic into the Port of Seattle contains a Chinese vessel barge suspected of carrying unmanned aircraft systems (UAS). Source assessment is rated high confidence. Recommend immediate coordination with port authority and CBP for inspection and interdiction posture.</p>
+                <p className="caption text-white">Credible intelligence and hydrographic updates indicate elevated risk of secondary obstruction movement near temporary Baltimore channel approaches as salvage operations continue. Source assessment is rated medium-high confidence. Recommend immediate deconfliction with Unified Command before authorizing additional deep-draft traffic windows.</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-white mb-1 block">Location</label>
-                  <p className="caption text-white">Port of Seattle, WA</p>
+                  <p className="caption text-white">Port of Baltimore, MD</p>
                 </div>
                 <div>
                   <label className="text-white mb-1 block">Data Source</label>
@@ -1248,24 +1254,29 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
                 </div>
                 <div>
                   <label className="text-white mb-1 block">Threat Category</label>
-                  <p className="caption text-white">UAS / Counter-UAS, Maritime Security</p>
+                  <p className="caption text-white">Navigation Hazard, Maritime Security</p>
                 </div>
                 <div>
                   <label className="text-white mb-1 block">Confidence Level</label>
-                  <p className="caption text-white">High</p>
+                  <p className="caption text-white">Medium-High</p>
                 </div>
               </div>
               <div>
-                <label className="text-white mb-1 block">Recommended Actions</label>
+                <label className="text-white mb-1 block">Response Checklist</label>
                 <div className="space-y-3 mt-2">
                   <div className="rounded-md p-3" style={{ backgroundColor: 'rgba(139, 92, 246, 0.08)' }}>
-                    <p className="caption text-white">Update ICS-204 in Current IAP: Patrol the waters surrounding Levi Stadium to surveil and identify any UAS assets in the area.</p>
-                    <button
-                      onClick={() => setIcs204ModalOpen(true)}
-                      className="bg-[#01669f] h-[22.75px] rounded-[4px] hover:bg-[#01669f]/90 transition-colors flex items-center justify-center px-3 mt-2"
-                    >
-                      <p className="caption text-nowrap text-white">Draft Update</p>
-                    </button>
+                    <div className="flex items-start gap-2">
+                      <Checkbox className="mt-0.5 border-white/40" />
+                      <div className="flex-1">
+                        <p className="caption text-white">Update ICS-204 in Current IAP: Assign patrol and survey assets to verify channel edge conditions near the Key Bridge response footprint before next outbound convoy window.</p>
+                        <button
+                          onClick={() => setIcs204ModalOpen(true)}
+                          className="bg-[#01669f] h-[22.75px] rounded-[4px] hover:bg-[#01669f]/90 transition-colors flex items-center justify-center px-3 mt-2"
+                        >
+                          <p className="caption text-nowrap text-white">Draft Update</p>
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

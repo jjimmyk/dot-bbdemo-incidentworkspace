@@ -72,7 +72,7 @@ export function DataLayers({
   const [individualLayerModalOpen, setIndividualLayerModalOpen] = React.useState(false);
   const [selectedIndividualLayer, setSelectedIndividualLayer] = React.useState<string | null>(null);
   const [layerVersion, setLayerVersion] = React.useState('v3');
-  const [layerIncidents, setLayerIncidents] = React.useState<string[]>([]);
+  const [layerIncidents, setLayerIncidents] = React.useState<string[]>(['delaware-river-tanker']);
   const [layerAORs, setLayerAORs] = React.useState<string[]>([]);
   const [localRegionFilter, setLocalRegionFilter] = React.useState<string[]>([]);
   const [localIncidentFilter, setLocalIncidentFilter] = React.useState<string[]>([]);
@@ -120,12 +120,39 @@ export function DataLayers({
   const [editorTeamsOpen, setEditorTeamsOpen] = React.useState(false);
   const [drafterTeamsOpen, setDrafterTeamsOpen] = React.useState(false);
   const [reviewerTeamsOpen, setReviewerTeamsOpen] = React.useState(false);
+  const hasInitializedUnifiedFilter = React.useRef(false);
 
   // Use external filters if provided, otherwise use local state
   const regionFilter = externalRegionFilter !== undefined ? externalRegionFilter : localRegionFilter;
   const setRegionFilter = externalSetRegionFilter !== undefined ? externalSetRegionFilter : setLocalRegionFilter;
   const incidentFilter = externalIncidentFilter !== undefined ? externalIncidentFilter : localIncidentFilter;
   const setIncidentFilter = externalSetIncidentFilter !== undefined ? externalSetIncidentFilter : setLocalIncidentFilter;
+  const regionOptions = React.useMemo(
+    () => [
+      { value: 'gulf-coast', label: 'Gulf Coast Region' },
+      { value: 'mid-atlantic', label: 'Mid-Atlantic Region' }
+    ],
+    []
+  );
+  const incidentOptions = React.useMemo(
+    () => [
+      { value: 'gulf-coast-pipeline', label: 'Gulf Coast Pipeline Spill' },
+      { value: 'bayou-dularge', label: 'Bayou Dularge Contamination' },
+      { value: 'estuarine-wildlife', label: 'Estuarine Wildlife Area Response' },
+      { value: 'delaware-river-tanker', label: 'Baltimore Bridge Incident' },
+      { value: 'port-terminal', label: 'Port Terminal Contamination' },
+      { value: 'delaware-estuary', label: 'Delaware Estuary Shoreline Protection' }
+    ],
+    []
+  );
+
+  React.useEffect(() => {
+    if (hasInitializedUnifiedFilter.current) return;
+    hasInitializedUnifiedFilter.current = true;
+    if (regionFilter.length === 0 && incidentFilter.length === 0) {
+      setIncidentFilter(['delaware-river-tanker']);
+    }
+  }, [incidentFilter.length, regionFilter.length, setIncidentFilter]);
 
   // Initialize object filters with all options selected when layer changes
   React.useEffect(() => {
@@ -911,163 +938,103 @@ export function DataLayers({
             + Add Layer
           </Button>
         </div>
-        <div className="flex items-start gap-2 mt-3">
-          <div className="flex-1">
-            <Label className="text-white text-xs mb-1 block">AORs</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="h-[26px] w-full justify-between bg-transparent border-border text-white text-xs hover:bg-muted/50"
-                >
-                  <span className="truncate">
-                    {regionFilter.length === 0 || regionFilter.length === 2
-                      ? 'All AORs'
-                      : regionFilter.length === 1
-                      ? regionFilter[0] === 'gulf-coast'
-                        ? 'Gulf Coast'
-                        : 'Mid-Atlantic'
-                      : `${regionFilter.length} selected`}
-                  </span>
-                  <ChevronDown className="ml-1 h-3 w-3 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[180px] p-0 bg-[#222529] border-[#6e757c]" align="start">
-                <Command className="bg-[#222529]">
-                  <CommandInput placeholder="Search..." className="h-8 text-white text-xs" />
-                  <CommandEmpty className="text-white/70 p-2 text-xs">No region found.</CommandEmpty>
-                  <CommandGroup className="max-h-[150px] overflow-auto">
+        <div className="mt-3">
+          <Label className="text-white text-xs mb-1 block">Filters</Label>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-[26px] w-full justify-between bg-transparent border-border text-white text-xs hover:bg-muted/50"
+              >
+                <span className="truncate">
+                  {(() => {
+                    const selectedLabels = [
+                      ...regionOptions.filter(region => regionFilter.includes(region.value)).map(region => region.label),
+                      ...incidentOptions.filter(incident => incidentFilter.includes(incident.value)).map(incident => incident.label)
+                    ];
+                    if (selectedLabels.length === 0) return 'All AORs & Incidents';
+                    if (selectedLabels.length === 1) return selectedLabels[0];
+                    return `${selectedLabels.length} selected`;
+                  })()}
+                </span>
+                <ChevronDown className="ml-1 h-3 w-3 shrink-0 opacity-50" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[260px] p-0 bg-[#222529] border-[#6e757c]" align="start">
+              <Command className="bg-[#222529]">
+                <CommandInput placeholder="Search filters..." className="h-8 text-white text-xs" />
+                <CommandEmpty className="text-white/70 p-2 text-xs">No filter found.</CommandEmpty>
+                <CommandGroup className="max-h-[220px] overflow-auto">
+                  <CommandItem
+                    onSelect={() => {
+                      const allRegionsSelected = regionFilter.length === regionOptions.length;
+                      const allIncidentsSelected = incidentFilter.length === incidentOptions.length;
+                      if (allRegionsSelected && allIncidentsSelected) {
+                        setRegionFilter([]);
+                        setIncidentFilter([]);
+                      } else {
+                        setRegionFilter(regionOptions.map(region => region.value));
+                        setIncidentFilter(incidentOptions.map(incident => incident.value));
+                      }
+                    }}
+                    className="text-white cursor-pointer text-xs font-semibold border-b border-border/30 mb-1"
+                  >
+                    <div className="flex items-center gap-2 flex-1">
+                      <Checkbox
+                        checked={regionFilter.length === regionOptions.length && incidentFilter.length === incidentOptions.length}
+                        className="pointer-events-none h-3 w-3"
+                      />
+                      <span>Select All</span>
+                    </div>
+                  </CommandItem>
+                  <div className="px-2 py-1 text-[10px] uppercase tracking-wide text-white/60">AORs</div>
+                  {regionOptions.map((region) => (
                     <CommandItem
+                      key={region.value}
                       onSelect={() => {
-                        if (regionFilter.length === 2) {
-                          setRegionFilter([]);
-                        } else {
-                          setRegionFilter(['gulf-coast', 'mid-atlantic']);
-                        }
+                        setRegionFilter(prev =>
+                          prev.includes(region.value)
+                            ? prev.filter(v => v !== region.value)
+                            : [...prev, region.value]
+                        );
                       }}
-                      className="text-white cursor-pointer text-xs font-semibold border-b border-border/30 mb-1"
+                      className="text-white cursor-pointer text-xs"
                     >
                       <div className="flex items-center gap-2 flex-1">
                         <Checkbox
-                          checked={regionFilter.length === 2}
+                          checked={regionFilter.includes(region.value)}
                           className="pointer-events-none h-3 w-3"
                         />
-                        <span>Select All</span>
+                        <span>{region.label}</span>
                       </div>
                     </CommandItem>
-                    {[
-                      { value: 'gulf-coast', label: 'Gulf Coast Region' },
-                      { value: 'mid-atlantic', label: 'Mid-Atlantic Region' }
-                    ].map((region) => (
-                      <CommandItem
-                        key={region.value}
-                        onSelect={() => {
-                          setRegionFilter(prev =>
-                            prev.includes(region.value)
-                              ? prev.filter(v => v !== region.value)
-                              : [...prev, region.value]
-                          );
-                        }}
-                        className="text-white cursor-pointer text-xs"
-                      >
-                        <div className="flex items-center gap-2 flex-1">
-                          <Checkbox
-                            checked={regionFilter.includes(region.value)}
-                            className="pointer-events-none h-3 w-3"
-                          />
-                          <span>{region.label}</span>
-                        </div>
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                </Command>
-              </PopoverContent>
-            </Popover>
-          </div>
-          <div className="flex-1">
-            <Label className="text-white text-xs mb-1 block">Incident</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="h-[26px] w-full justify-between bg-transparent border-border text-white text-xs hover:bg-muted/50"
-                >
-                  <span className="truncate">
-                    {incidentFilter.length === 0 || incidentFilter.length === 6
-                      ? 'All Incidents'
-                      : incidentFilter.length === 1
-                      ? incidentFilter[0] === 'gulf-coast-pipeline'
-                        ? 'GC Pipeline'
-                        : incidentFilter[0] === 'bayou-dularge'
-                        ? 'Bayou Dularge'
-                        : incidentFilter[0] === 'estuarine-wildlife'
-                        ? 'Estuarine Wildlife'
-                        : incidentFilter[0] === 'delaware-river-tanker'
-                        ? 'DR Tanker'
-                        : incidentFilter[0] === 'port-terminal'
-                        ? 'Port Terminal'
-                        : 'DE Estuary'
-                      : `${incidentFilter.length} selected`}
-                  </span>
-                  <ChevronDown className="ml-1 h-3 w-3 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[200px] p-0 bg-[#222529] border-[#6e757c]" align="start">
-                <Command className="bg-[#222529]">
-                  <CommandInput placeholder="Search..." className="h-8 text-white text-xs" />
-                  <CommandEmpty className="text-white/70 p-2 text-xs">No incident found.</CommandEmpty>
-                  <CommandGroup className="max-h-[150px] overflow-auto">
+                  ))}
+                  <div className="px-2 py-1 text-[10px] uppercase tracking-wide text-white/60">Incidents</div>
+                  {incidentOptions.map((incident) => (
                     <CommandItem
+                      key={incident.value}
                       onSelect={() => {
-                        if (incidentFilter.length === 6) {
-                          setIncidentFilter([]);
-                        } else {
-                          setIncidentFilter(['gulf-coast-pipeline', 'bayou-dularge', 'estuarine-wildlife', 'delaware-river-tanker', 'port-terminal', 'delaware-estuary']);
-                        }
+                        setIncidentFilter(prev =>
+                          prev.includes(incident.value)
+                            ? prev.filter(v => v !== incident.value)
+                            : [...prev, incident.value]
+                        );
                       }}
-                      className="text-white cursor-pointer text-xs font-semibold border-b border-border/30 mb-1"
+                      className="text-white cursor-pointer text-xs"
                     >
                       <div className="flex items-center gap-2 flex-1">
                         <Checkbox
-                          checked={incidentFilter.length === 6}
+                          checked={incidentFilter.includes(incident.value)}
                           className="pointer-events-none h-3 w-3"
                         />
-                        <span>Select All</span>
+                        <span>{incident.label}</span>
                       </div>
                     </CommandItem>
-                    {[
-                      { value: 'gulf-coast-pipeline', label: 'Gulf Coast Pipeline Spill' },
-                      { value: 'bayou-dularge', label: 'Bayou Dularge Contamination' },
-                      { value: 'estuarine-wildlife', label: 'Estuarine Wildlife Area Response' },
-                      { value: 'delaware-river-tanker', label: 'Delaware River Tanker Spill' },
-                      { value: 'port-terminal', label: 'Port Terminal Contamination' },
-                      { value: 'delaware-estuary', label: 'Delaware Estuary Shoreline Protection' }
-                    ].map((incident) => (
-                      <CommandItem
-                        key={incident.value}
-                        onSelect={() => {
-                          setIncidentFilter(prev =>
-                            prev.includes(incident.value)
-                              ? prev.filter(v => v !== incident.value)
-                              : [...prev, incident.value]
-                          );
-                        }}
-                        className="text-white cursor-pointer text-xs"
-                      >
-                        <div className="flex items-center gap-2 flex-1">
-                          <Checkbox
-                            checked={incidentFilter.includes(incident.value)}
-                            className="pointer-events-none h-3 w-3"
-                          />
-                          <span>{incident.label}</span>
-                        </div>
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                </Command>
-              </PopoverContent>
-            </Popover>
-          </div>
+                  ))}
+                </CommandGroup>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
       </CardHeader>
       <CardContent className="space-y-4 flex-1 min-h-0 overflow-y-auto pr-2">
@@ -2599,9 +2566,9 @@ export function DataLayers({
                   </TableBody>
                 </Table>
                 
-                {/* Incidents Section */}
+                {/* Unified Filters Section */}
                 <div className="mt-4">
-                  <Label className="text-xs text-white/70 mb-2 block">Incidents</Label>
+                  <Label className="text-xs text-white/70 mb-2 block">Filters</Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
@@ -2609,53 +2576,70 @@ export function DataLayers({
                         className="w-full justify-between bg-[#1a1d21] border-border text-white text-sm hover:bg-muted/50"
                       >
                         <span className="truncate">
-                          {layerIncidents.length === 0
-                            ? 'Select incidents...'
-                            : layerIncidents.length === 1
-                            ? layerIncidents[0] === 'gulf-coast-pipeline'
-                              ? 'Gulf Coast Pipeline Spill'
-                              : layerIncidents[0] === 'bayou-dularge'
-                              ? 'Bayou Dularge Contamination'
-                              : layerIncidents[0] === 'estuarine-wildlife'
-                              ? 'Estuarine Wildlife Area Response'
-                              : layerIncidents[0] === 'delaware-river-tanker'
-                              ? 'Delaware River Tanker Spill'
-                              : layerIncidents[0] === 'port-terminal'
-                              ? 'Port Terminal Contamination'
-                              : 'Delaware Estuary Shoreline Protection'
-                            : `${layerIncidents.length} selected`}
+                          {(() => {
+                            const incidentOptions = [
+                              { value: 'gulf-coast-pipeline', label: 'Gulf Coast Pipeline Spill' },
+                              { value: 'bayou-dularge', label: 'Bayou Dularge Contamination' },
+                              { value: 'estuarine-wildlife', label: 'Estuarine Wildlife Area Response' },
+                              { value: 'delaware-river-tanker', label: 'Baltimore Bridge Incident' },
+                              { value: 'port-terminal', label: 'Port Terminal Contamination' },
+                              { value: 'delaware-estuary', label: 'Delaware Estuary Shoreline Protection' }
+                            ];
+                            const aorOptions = [
+                              { value: 'sector-houston-galveston', label: 'Sector Houston-Galveston' },
+                              { value: 'sector-new-orleans', label: 'Sector New Orleans' },
+                              { value: 'sector-mobile', label: 'Sector Mobile' },
+                              { value: 'sector-corpus-christi', label: 'Sector Corpus Christi' },
+                              { value: 'district-8', label: 'District 8' },
+                              { value: 'fifth-district', label: 'Fifth District' }
+                            ];
+                            const selectedLabels = [
+                              ...incidentOptions.filter(opt => layerIncidents.includes(opt.value)).map(opt => opt.label),
+                              ...aorOptions.filter(opt => layerAORs.includes(opt.value)).map(opt => opt.label)
+                            ];
+                            if (selectedLabels.length === 0) return 'Select filters...';
+                            if (selectedLabels.length === 1) return selectedLabels[0];
+                            return `${selectedLabels.length} selected`;
+                          })()}
                         </span>
                         <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[400px] p-0 bg-[#222529] border-[#6e757c]" align="start">
                       <Command className="bg-[#222529]">
-                        <CommandInput placeholder="Search incidents..." className="h-9 text-white text-sm" />
-                        <CommandEmpty className="text-white/70 p-2 text-sm">No incident found.</CommandEmpty>
-                        <CommandGroup className="max-h-[200px] overflow-auto">
+                        <CommandInput placeholder="Search filters..." className="h-9 text-white text-sm" />
+                        <CommandEmpty className="text-white/70 p-2 text-sm">No filter found.</CommandEmpty>
+                        <CommandGroup className="max-h-[220px] overflow-auto">
                           <CommandItem
                             onSelect={() => {
-                              if (layerIncidents.length === 6) {
+                              const incidentValues = ['gulf-coast-pipeline', 'bayou-dularge', 'estuarine-wildlife', 'delaware-river-tanker', 'port-terminal', 'delaware-estuary'];
+                              const aorValues = ['sector-houston-galveston', 'sector-new-orleans', 'sector-mobile', 'sector-corpus-christi', 'district-8', 'fifth-district'];
+                              const allIncidentsSelected = layerIncidents.length === incidentValues.length;
+                              const allAORsSelected = layerAORs.length === aorValues.length;
+                              if (allIncidentsSelected && allAORsSelected) {
                                 setLayerIncidents([]);
+                                setLayerAORs([]);
                               } else {
-                                setLayerIncidents(['gulf-coast-pipeline', 'bayou-dularge', 'estuarine-wildlife', 'delaware-river-tanker', 'port-terminal', 'delaware-estuary']);
+                                setLayerIncidents(incidentValues);
+                                setLayerAORs(aorValues);
                               }
                             }}
                             className="text-white cursor-pointer text-sm font-semibold border-b border-border/30 mb-1"
                           >
                             <div className="flex items-center gap-2 flex-1">
                               <Checkbox
-                                checked={layerIncidents.length === 6}
+                                checked={layerIncidents.length === 6 && layerAORs.length === 6}
                                 className="pointer-events-none"
                               />
                               <span>Select All</span>
                             </div>
                           </CommandItem>
+                          <div className="px-3 py-1 text-[10px] uppercase tracking-wide text-white/60">Incidents</div>
                           {[
                             { value: 'gulf-coast-pipeline', label: 'Gulf Coast Pipeline Spill' },
                             { value: 'bayou-dularge', label: 'Bayou Dularge Contamination' },
                             { value: 'estuarine-wildlife', label: 'Estuarine Wildlife Area Response' },
-                            { value: 'delaware-river-tanker', label: 'Delaware River Tanker Spill' },
+                            { value: 'delaware-river-tanker', label: 'Baltimore Bridge Incident' },
                             { value: 'port-terminal', label: 'Port Terminal Contamination' },
                             { value: 'delaware-estuary', label: 'Delaware Estuary Shoreline Protection' }
                           ].map((incident) => (
@@ -2679,64 +2663,7 @@ export function DataLayers({
                               </div>
                             </CommandItem>
                           ))}
-                        </CommandGroup>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                </div>
-                
-                {/* AORs Section */}
-                <div className="mt-4">
-                  <Label className="text-xs text-white/70 mb-2 block">AORs</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-between bg-[#1a1d21] border-border text-white text-sm hover:bg-muted/50"
-                      >
-                        <span className="truncate">
-                          {layerAORs.length === 0
-                            ? 'AORs...'
-                            : layerAORs.length === 1
-                            ? layerAORs[0] === 'sector-houston-galveston'
-                              ? 'Sector Houston-Galveston'
-                              : layerAORs[0] === 'sector-new-orleans'
-                              ? 'Sector New Orleans'
-                              : layerAORs[0] === 'sector-mobile'
-                              ? 'Sector Mobile'
-                              : layerAORs[0] === 'sector-corpus-christi'
-                              ? 'Sector Corpus Christi'
-                              : layerAORs[0] === 'district-8'
-                              ? 'District 8'
-                              : 'Fifth District'
-                            : `${layerAORs.length} selected`}
-                        </span>
-                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[400px] p-0 bg-[#222529] border-[#6e757c]" align="start">
-                      <Command className="bg-[#222529]">
-                        <CommandInput placeholder="Search AORs..." className="h-9 text-white text-sm" />
-                        <CommandEmpty className="text-white/70 p-2 text-sm">No AOR found.</CommandEmpty>
-                        <CommandGroup className="max-h-[200px] overflow-auto">
-                          <CommandItem
-                            onSelect={() => {
-                              if (layerAORs.length === 6) {
-                                setLayerAORs([]);
-                              } else {
-                                setLayerAORs(['sector-houston-galveston', 'sector-new-orleans', 'sector-mobile', 'sector-corpus-christi', 'district-8', 'fifth-district']);
-                              }
-                            }}
-                            className="text-white cursor-pointer text-sm font-semibold border-b border-border/30 mb-1"
-                          >
-                            <div className="flex items-center gap-2 flex-1">
-                              <Checkbox
-                                checked={layerAORs.length === 6}
-                                className="pointer-events-none"
-                              />
-                              <span>Select All</span>
-                            </div>
-                          </CommandItem>
+                          <div className="px-3 py-1 text-[10px] uppercase tracking-wide text-white/60">AORs</div>
                           {[
                             { value: 'sector-houston-galveston', label: 'Sector Houston-Galveston' },
                             { value: 'sector-new-orleans', label: 'Sector New Orleans' },

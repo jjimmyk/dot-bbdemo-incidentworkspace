@@ -47,11 +47,10 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   const [expandedChildIncidents, setExpandedChildIncidents] = useState<Set<string>>(new Set());
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [editingSourceId, setEditingSourceId] = useState<string | null>(null);
-  const [filterMode, setFilterMode] = useState<'region' | 'incident'>('region');
+  const [filterMode, setFilterMode] = useState<'region' | 'incident'>('incident');
   const [selectedRegion, setSelectedRegion] = useState<string>('sector-new-york');
-  const [selectedIncident, setSelectedIncident] = useState<string>('platform-shutdown-alpha');
-  const [regionPopoverOpen, setRegionPopoverOpen] = useState(false);
-  const [incidentPopoverOpen, setIncidentPopoverOpen] = useState(false);
+  const [selectedIncident, setSelectedIncident] = useState<string>('baltimore-bridge-incident');
+  const [filtersPopoverOpen, setFiltersPopoverOpen] = useState(false);
   const [sitrepContent, setSitrepContent] = useState<string>(data.sitrep || '');
   const [sitrepEditMode, setSitrepEditMode] = useState(false);
   const [sitrepDraft, setSitrepDraft] = useState<string>('');
@@ -260,6 +259,7 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
 
   // Incident options
   const incidents = [
+    { id: 'baltimore-bridge-incident', name: 'Baltimore Bridge Incident' },
     { id: 'platform-shutdown-alpha', name: 'Platform Alpha Emergency Shutdown - Block 847' },
     { id: 'pipeline-leak-response', name: 'Subsea Pipeline Leak Response - Deepwater Corridor' },
     { id: 'hurricane-preparedness', name: 'Hurricane Delta Production Shutdown Protocol' },
@@ -663,18 +663,17 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
         </div>
       </div>
 
-      {/* Two Separate Filter Components */}
+      {/* Unified Filters Component */}
       <div className="flex gap-3">
-        {/* AOR */}
         <div className="flex-1 px-4 py-3 bg-[#222529] rounded-lg border border-[#6e757c]">
           <div className="space-y-2">
-            <span className="caption text-white whitespace-nowrap block">AOR:</span>
+            <span className="caption text-white whitespace-nowrap block">Filters:</span>
             <div className="flex items-center gap-2">
-              <Popover open={regionPopoverOpen} onOpenChange={setRegionPopoverOpen}>
+              <Popover open={filtersPopoverOpen} onOpenChange={setFiltersPopoverOpen}>
                 <PopoverTrigger asChild>
                   <button
                     className={`flex-1 h-[24px] bg-transparent border rounded-[4px] px-2 caption text-white focus:outline-none flex items-center justify-between cursor-pointer ${
-                      regionPopoverOpen ? 'border-accent' : 'border-[#6e757c]'
+                      filtersPopoverOpen ? 'border-accent' : 'border-[#6e757c]'
                     }`}
                     style={{
                       fontFamily: "'Open Sans', sans-serif",
@@ -683,14 +682,14 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                       lineHeight: '18px'
                     }}
                   >
-                    {selectedRegionName}
+                    {filterMode === 'region' ? selectedRegionName : selectedIncidentName}
                     <ChevronDown className="h-3 w-3 shrink-0 opacity-50" />
                   </button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[300px] p-0 bg-[#222529] border-[#6e757c]" align="start">
+                <PopoverContent className="w-[420px] p-0 bg-[#222529] border-[#6e757c]" align="start">
                   <Command className="bg-[#222529]">
                     <CommandInput
-                      placeholder="Search AOR..."
+                      placeholder="Search filters..."
                       className="h-9 caption text-white"
                       style={{
                         fontFamily: "'Open Sans', sans-serif",
@@ -700,8 +699,9 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                       }}
                     />
                     <CommandList>
-                      <CommandEmpty className="caption text-white/70 p-2">No AOR found.</CommandEmpty>
+                      <CommandEmpty className="caption text-white/70 p-2">No filter found.</CommandEmpty>
                       <CommandGroup>
+                        <div className="px-2 py-1 text-[10px] uppercase tracking-wide text-white/60">AORs</div>
                         <CommandItem
                           value="All AORs"
                           onSelect={() => {
@@ -710,11 +710,11 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                             const newData = generateDataForSelection(ALL_AORS_ID, selectedIncident, 'region');
                             setDataSources(newData);
                             persist(newData);
-                            setRegionPopoverOpen(false);
+                            setFiltersPopoverOpen(false);
                           }}
                           className="caption text-white cursor-pointer hover:bg-[#14171a] data-[selected=true]:bg-[#14171a]"
                         >
-                          <Check className={`mr-2 h-3 w-3 ${selectedRegion === ALL_AORS_ID ? 'opacity-100' : 'opacity-0'}`} />
+                          <Check className={`mr-2 h-3 w-3 ${filterMode === 'region' && selectedRegion === ALL_AORS_ID ? 'opacity-100' : 'opacity-0'}`} />
                           All AORs
                         </CommandItem>
                         {regions.map((region) => (
@@ -727,84 +727,16 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                               const newData = generateDataForSelection(region.id, selectedIncident, 'region');
                               setDataSources(newData);
                               persist(newData);
-                              setRegionPopoverOpen(false);
+                              setFiltersPopoverOpen(false);
                             }}
                             className="caption text-white cursor-pointer hover:bg-[#14171a] data-[selected=true]:bg-[#14171a]"
                           >
-                            <Check className={`mr-2 h-3 w-3 ${selectedRegion === region.id ? 'opacity-100' : 'opacity-0'}`} />
+                            <Check className={`mr-2 h-3 w-3 ${filterMode === 'region' && selectedRegion === region.id ? 'opacity-100' : 'opacity-0'}`} />
                             {region.name}
                           </CommandItem>
                         ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  console.log('AOR map clicked');
-                }}
-                className="p-1 hover:bg-muted/30 rounded transition-colors"
-                title="Show on map"
-              >
-                <Map className="w-3 h-3 text-white" />
-              </button>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => {
-                  console.log('Exporting approved reports for AOR:', selectedRegionName);
-                }}
-                className="bg-[#01669f] rounded-[4px] px-3 py-2 hover:bg-[#01669f]/90 transition-colors flex items-start justify-start gap-2 flex-1 text-left"
-              >
-                <Download className="w-3 h-3 text-white shrink-0 mt-0.5" />
-                <span className="caption text-white whitespace-normal leading-4">
-                  Export Approved Reports
-                </span>
-              </button>
-              <div className="w-5" aria-hidden />
-            </div>
-          </div>
-        </div>
-
-        {/* Select Incident */}
-        <div className="flex-1 px-4 py-3 bg-[#222529] rounded-lg border border-[#6e757c]">
-          <div className="space-y-2">
-            <span className="caption text-white whitespace-nowrap block">Select Incident:</span>
-            <div className="flex items-center gap-2">
-              <Popover open={incidentPopoverOpen} onOpenChange={setIncidentPopoverOpen}>
-                <PopoverTrigger asChild>
-                  <button
-                    className={`flex-1 h-[24px] bg-transparent border rounded-[4px] px-2 caption text-white focus:outline-none flex items-center justify-between cursor-pointer ${
-                      incidentPopoverOpen ? 'border-accent' : 'border-[#6e757c]'
-                    }`}
-                    style={{
-                      fontFamily: "'Open Sans', sans-serif",
-                      fontSize: '12px',
-                      fontWeight: 400,
-                      lineHeight: '18px'
-                    }}
-                  >
-                    {selectedIncidentName}
-                    <ChevronDown className="h-3 w-3 shrink-0 opacity-50" />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-[400px] p-0 bg-[#222529] border-[#6e757c]" align="start">
-                  <Command className="bg-[#222529]">
-                    <CommandInput
-                      placeholder="Search incident..."
-                      className="h-9 caption text-white"
-                      style={{
-                        fontFamily: "'Open Sans', sans-serif",
-                        fontSize: '12px',
-                        fontWeight: 400,
-                        lineHeight: '18px'
-                      }}
-                    />
-                    <CommandList>
-                      <CommandEmpty className="caption text-white/70 p-2">No incident found.</CommandEmpty>
-                      <CommandGroup>
+                        <div className="my-1 border-t border-border/40" />
+                        <div className="px-2 py-1 text-[10px] uppercase tracking-wide text-white/60">Incidents</div>
                         <CommandItem
                           value="All Incidents"
                           onSelect={() => {
@@ -813,11 +745,11 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                             const newData = generateDataForSelection(selectedRegion, ALL_INCIDENTS_ID, 'incident');
                             setDataSources(newData);
                             persist(newData);
-                            setIncidentPopoverOpen(false);
+                            setFiltersPopoverOpen(false);
                           }}
                           className="caption text-white cursor-pointer hover:bg-[#14171a] data-[selected=true]:bg-[#14171a]"
                         >
-                          <Check className={`mr-2 h-3 w-3 ${selectedIncident === ALL_INCIDENTS_ID ? 'opacity-100' : 'opacity-0'}`} />
+                          <Check className={`mr-2 h-3 w-3 ${filterMode === 'incident' && selectedIncident === ALL_INCIDENTS_ID ? 'opacity-100' : 'opacity-0'}`} />
                           All Incidents
                         </CommandItem>
                         {incidents.map((incident) => (
@@ -830,11 +762,11 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                               const newData = generateDataForSelection(selectedRegion, incident.id, 'incident');
                               setDataSources(newData);
                               persist(newData);
-                              setIncidentPopoverOpen(false);
+                              setFiltersPopoverOpen(false);
                             }}
                             className="caption text-white cursor-pointer hover:bg-[#14171a] data-[selected=true]:bg-[#14171a]"
                           >
-                            <Check className={`mr-2 h-3 w-3 ${selectedIncident === incident.id ? 'opacity-100' : 'opacity-0'}`} />
+                            <Check className={`mr-2 h-3 w-3 ${filterMode === 'incident' && selectedIncident === incident.id ? 'opacity-100' : 'opacity-0'}`} />
                             {incident.name}
                           </CommandItem>
                         ))}
@@ -846,27 +778,13 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  console.log('Incident map clicked');
+                  console.log('Filters map clicked');
                 }}
                 className="p-1 hover:bg-muted/30 rounded transition-colors"
                 title="Show on map"
               >
                 <Map className="w-3 h-3 text-white" />
               </button>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => {
-                  console.log('Exporting approved reports for incident:', selectedIncidentName);
-                }}
-                className="bg-[#01669f] rounded-[4px] px-3 py-2 hover:bg-[#01669f]/90 transition-colors flex items-start justify-start gap-2 flex-1 text-left"
-              >
-                <Download className="w-3 h-3 text-white shrink-0 mt-0.5" />
-                <span className="caption text-white whitespace-normal leading-4">
-                  Export Approved Reports
-                </span>
-              </button>
-              <div className="w-5" aria-hidden />
             </div>
           </div>
         </div>

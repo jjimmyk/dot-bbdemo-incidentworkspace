@@ -1611,10 +1611,11 @@ export function ObjectivesActionsPhase({ data = {}, onDataChange, onComplete, on
               <div className="w-1/2 border border-border rounded-lg overflow-hidden">
                 <arcgis-embedded-map
                   style={{ height: '100%', width: '100%', display: 'block' }}
-                  item-id="c1a7e5587f4941f49d340d49dc7a0000"
+                  item-id="4edfde1264814a8680065aed6500f2c7"
                   theme="light"
-                  center="-80.16200440365937,25.87478023462914"
-                  scale="577790.554289"
+                  time-zone-label-enabled
+                  center="-76.52861844062073,39.217853612216686"
+                  scale="18055.954822"
                   portal-url="https://disastertech.maps.arcgis.com"
                 />
               </div>
